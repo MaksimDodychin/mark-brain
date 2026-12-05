@@ -16,7 +16,7 @@
           const bar=document.createElement('div');bar.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px';
           const title=document.createElement('span');title.textContent=handle.title;const close=document.createElement('button');close.textContent='Закрыть ✕';close.style.cssText='min-height:44px;font:700 16px system-ui';close.onclick=()=>cinema.close();bar.append(title,close);
           host.style.cssText='width:100%;height:calc(88dvh - 72px);background:#16273e;overflow:hidden';cinema.append(bar,host);document.body.append(cinema);
-          cinema.addEventListener('close',()=>{if(!disposed&&parent?.isConnected){host.style.cssText=style;parent.append(host);}cinema?.remove();cinema=null;},{once:true});cinema.showModal();
+          cinema.addEventListener('close',()=>{movie?.setAudible(false);if(!disposed&&parent?.isConnected){host.style.cssText=style;parent.append(host);}cinema?.remove();cinema=null;},{once:true});cinema.showModal();movie?.setAudible(true);
         },
         stop(){disposed=true;cancelAnimationFrame(animation);cinema?.close();cinema?.remove();movie?.dispose();renderer?.dispose();renderer?.forceContextLoss();host.remove();fo.remove();}
       };
@@ -26,8 +26,8 @@
         if(disposed)return;
         renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setSize(640,360);renderer.setPixelRatio(1);renderer.outputColorSpace=THREE.SRGBColorSpace;
         renderer.domElement.style.cssText='width:100%;height:100%;object-fit:contain;display:block';host.replaceChildren(renderer.domElement);
-        const scene=new THREE.Scene();movie=createCastleMovie(THREE,renderer,scene);
-        const texture=movie.start(), display=new THREE.Scene(), camera=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
+        const scene=new THREE.Scene();movie=NightTV.wrap(createCastleMovie(THREE,renderer,scene),THREE);
+        const texture=movie.start();handle.title=movie.info.title;const display=new THREE.Scene(), camera=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
         const plane=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.MeshBasicMaterial({map:texture,toneMapped:false}));display.add(plane);
         api.cleanup(()=>{plane.geometry.dispose();plane.material.dispose();});
         function tick(now){if(disposed)return;const dt=previous?Math.min(.1,(now-previous)/1000):0;previous=now;
